@@ -251,14 +251,14 @@
 
 
   <script>if (Theme.isSystemTheme) Theme.update(Theme.Mode.DARK);</script>
-  <script src="/assets/js/site-theme.js?v=1798305138" defer></script>
+  <script src="/assets/js/site-theme.js?v=1798307489" defer></script>
 
-<script src="/assets/js/site-ui.js?v=1798305138" defer></script>
-<script src="/assets/js/lang-switcher.js?v=1798305138" defer></script>
+<script src="/assets/js/site-ui.js?v=1798307489" defer></script>
+<script src="/assets/js/lang-switcher.js?v=1798307489" defer></script>
 
 
-  <script src="/assets/js/toc-h1.js?v=1798305138" defer></script>
-  <script src="/assets/js/post-ui.js?v=1798305138" defer></script>
+  <script src="/assets/js/toc-h1.js?v=1798307489" defer></script>
+  <script src="/assets/js/post-ui.js?v=1798307489" defer></script>
 
 
 </head>
@@ -561,6 +561,27 @@
   
 
   
+    
+    
+
+    
+      
+        
+        
+      
+
+      
+      
+
+      
+      
+      
+
+      
+    
+
+    
+  
 
   
   
@@ -581,8 +602,6 @@
 
 
 <!-- return -->
-
-
 
 
 
@@ -669,6 +688,13 @@
   </em> <span data-i18n="post.read_time_prompt">read</span></span>
 
         </span>
+        
+  <span class="visit-count" style="visibility:hidden" data-views="/posts/ctf-red-offline/" title="Lượt xem / Views">
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span></span>
+  </span>
+
+
       </div>
     </div>
 
@@ -676,6 +702,25 @@
     
   </header>
 
+  
+    <div class="reading-toolbar" data-reading-toolbar hidden data-withheld-toc="[[[1,&quot;NoteVault&quot;]]]">
+      <button type="button" class="reading-toc-trigger" aria-haspopup="dialog" aria-controls="reading-toc-dialog">
+        <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+        <span data-i18n="panel.toc">Contents</span>
+      </button>
+    </div>
+
+    <dialog id="reading-toc-dialog" aria-labelledby="reading-toc-title">
+      <header>
+        <h2 id="reading-toc-title" data-i18n="panel.toc"><span class="me-2">Contents</span><a href="#reading-toc-title" class="anchor text-muted"><i class="fas fa-hashtag"></i></a></h2>
+        <form method="dialog">
+          <button type="submit" class="reading-toc-close" aria-label="Close contents" data-i18n-label="panel.close_toc" autofocus>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </form>
+      </header>
+      <nav class="reading-toc reading-toc-scroll" data-reading-toc aria-labelledby="reading-toc-title"></nav>
+    </dialog>
   
 
   <div class="content post-content" lang="vi">
@@ -782,7 +827,10 @@
 
 
 
-
+  <section class="reading-toc-panel" data-reading-panel hidden>
+    <h2 class="panel-heading" id="reading-toc-heading" data-i18n="panel.toc">Contents</h2>
+    <nav class="reading-toc reading-toc-scroll" data-reading-toc aria-labelledby="reading-toc-heading"></nav>
+  </section>
 
 
     
@@ -1899,6 +1947,9 @@
   </template>
 
 
+    
+      <script defer fetchpriority="low" src="/assets/js/traffic.js?v=1798307489" data-site="ashv4ni" data-origin="https://ashv4ni.github.io"></script>
+    
   </body>
 </html>
 

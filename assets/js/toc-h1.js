@@ -3,20 +3,31 @@
   const roots = document.querySelectorAll('[data-reading-toc]');
   if (!content || !roots.length) return;
 
-  const headings = [...content.querySelectorAll('h2, h3')].filter((heading) => {
-    const title = heading.textContent.trim();
-    return title && !heading.hasAttribute('data-toc-skip') && !/^lab\s*:/i.test(title);
-  });
-  if (!headings.length) return;
-
+  const withheld = JSON.parse(document.querySelector('[data-withheld-toc]')?.dataset.withheldToc || '[]');
   const usedIds = new Set([...document.querySelectorAll('[id]')].map((node) => node.id));
-  const groupLongLists = headings.length > 16;
   const sections = [];
-  let section;
+  const parents = [];
+  const entries = [];
+  let total = 0;
+  let notice = 0;
 
-  headings.forEach((heading) => {
+  function addHeading(level, title, heading = null) {
+    if (!title) return;
+    while (parents.length && parents.at(-1).level >= level) parents.pop();
+    const entry = { level, title, heading, links: [], children: [], index: total++ };
+    (parents.at(-1)?.children || sections).push(entry);
+    parents.push(entry);
+    if (heading) entries.push(entry);
+  }
+
+  for (const heading of content.querySelectorAll('h1, h2, h3, .post-withheld')) {
+    if (heading.matches('.post-withheld')) {
+      for (const [level, title] of withheld[notice++] || []) addHeading(level, title);
+      continue;
+    }
     const title = heading.textContent.trim();
-    if (!heading.id) {
+    if (!title || heading.hasAttribute('data-toc-skip') || /^lab\s*:/i.test(title)) continue;
+    if (!heading.id || document.getElementById(heading.id) !== heading) {
       const slug = title.normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
@@ -29,24 +40,27 @@
       heading.id = id;
       usedIds.add(id);
     }
-
-    const entry = { heading, title, links: [] };
-    if (heading.tagName === 'H2' || !section) {
-      section = { entry, children: [] };
-      sections.push(section);
-    } else {
-      section.children.push(entry);
-    }
-  });
+    addHeading(Number(heading.tagName[1]), title, heading);
+  }
+  if (!total) return;
+  const groupLongLists = total > 16;
 
   const dialog = document.getElementById('reading-toc-dialog');
   const trigger = document.querySelector('.reading-toc-trigger');
   const desktop = matchMedia('(min-width: 1200px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const entries = sections.flatMap(({ entry, children }) => [entry, ...children]);
 
   function appendLink(entry, list) {
     const item = document.createElement('li');
+    if (!entry.heading) {
+      const label = document.createElement('span');
+      label.className = 'toc-withheld';
+      label.setAttribute('aria-disabled', 'true');
+      label.textContent = entry.title;
+      item.append(label);
+      list.append(item);
+      return item;
+    }
     const link = document.createElement('a');
     link.href = '#' + encodeURIComponent(entry.heading.id);
     link.textContent = entry.title;
@@ -70,11 +84,12 @@
   roots.forEach((root, rootIndex) => {
     const list = document.createElement('ol');
     root.append(list);
-    sections.forEach(({ entry, children }, sectionIndex) => {
-      const item = appendLink(entry, list);
+    function appendEntry(entry, parent) {
+      const { children, index } = entry;
+      const item = appendLink(entry, parent);
       if (!children.length) return;
       const sublist = document.createElement('ol');
-      const groupId = `reading-group-${rootIndex}-${sectionIndex}`;
+      const groupId = `reading-group-${rootIndex}-${index}`;
       const link = item.firstElementChild;
       if (groupLongLists) {
         const row = document.createElement('div');
@@ -95,8 +110,9 @@
         item.append(row);
       }
       item.append(sublist);
-      children.forEach((child) => appendLink(child, sublist));
-    });
+      children.forEach((child) => appendEntry(child, sublist));
+    }
+    sections.forEach((entry) => appendEntry(entry, list));
   });
 
   let positions = [];
@@ -107,15 +123,18 @@
     frame = 0;
     const index = positions.findLastIndex((offset) => offset <= window.scrollY + 1);
     const next = entries[Math.max(index, 0)];
-    if (next === active) return;
+    if (!next || next === active) return;
     active?.links.forEach((link) => {
       link.removeAttribute('aria-current');
-      link.closest('ol[id^="reading-group-"]')?.parentElement.removeAttribute('data-current-group');
+      for (let parent = link.closest('li')?.parentElement.closest('li'); parent; parent = parent.parentElement.closest('li')) {
+        parent.removeAttribute('data-current-group');
+      }
     });
     next.links.forEach((link) => {
       link.setAttribute('aria-current', 'location');
-      const parentGroup = link.closest('ol[id^="reading-group-"]');
-      if (parentGroup) parentGroup.parentElement.setAttribute('data-current-group', '');
+      for (let parent = link.closest('li')?.parentElement.closest('li'); parent; parent = parent.parentElement.closest('li')) {
+        parent.setAttribute('data-current-group', '');
+      }
     });
     active = next;
   }
@@ -132,8 +151,10 @@
     dialog.returnValue = '';
     dialog.showModal();
     const link = dialog.querySelector('[aria-current="location"]');
-    const hiddenGroup = link?.closest('ol[hidden]');
-    if (hiddenGroup) hiddenGroup.parentElement.querySelector('button').click();
+    for (let group = link?.closest('ol[hidden]'); group; group = group.parentElement.closest('ol[hidden]')) {
+      group.hidden = false;
+      group.parentElement.querySelector('button').setAttribute('aria-expanded', 'true');
+    }
     if (link) link.scrollIntoView({ block: 'nearest' });
   });
 
